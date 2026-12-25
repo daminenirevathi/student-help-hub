@@ -316,10 +316,30 @@ list.appendChild(card);
 
 function openMaterial(branch, year, subject, type) {
 
-document.getElementById("message").innerText =
-branch + " | " + year + " Year | " +
-subject + " | " + type +
-" - Study material will be added soon.";
+    const files = {
+        "1": {
+            "Notes": "ECE_Year_1_Notes_Starter.pdf",
+            "Important Questions": "ECE_Year_1_Important_Questions_Practice.pdf"
+        },
+        "2": {
+            "Notes": "ECE_Year_2_Notes_Starter.pdf",
+            "Important Questions": "ECE_Year_2_Important_Questions_Practice.pdf"
+        },
+        "3": {
+            "Notes": "ECE_Year_3_Notes_Starter.pdf",
+            "Important Questions": "ECE_Year_3_Important_Questions_Practice.pdf"
+        },
+        "4": {
+            "Notes": "ECE_Year_4_Notes_Starter.pdf",
+            "Important Questions": "ECE_Year_4_Important_Questions_Practice.pdf"
+        }
+    };
+
+    const file = files[year][type];
+
+    if (file) {
+        window.open(file, "_blank");
+    }
 
 }
 
