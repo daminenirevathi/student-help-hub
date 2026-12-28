@@ -30,9 +30,10 @@ header h1 {
 }
 
 .container {
-    max-width: 950px;
+    max-width: 1000px;
     margin: 25px auto;
     padding: 15px;
+    min-height: 350px;
 }
 
 h2 {
@@ -43,7 +44,8 @@ h2 {
 
 .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    grid-template-columns:
+        repeat(auto-fit, minmax(210px, 1fr));
     gap: 18px;
 }
 
@@ -80,6 +82,18 @@ button:hover {
     margin-top: 25px;
 }
 
+.back:hover {
+    background: #475569;
+}
+
+.status {
+    text-align: center;
+    padding: 20px;
+    background: white;
+    border-radius: 10px;
+    margin-top: 15px;
+}
+
 footer {
     text-align: center;
     padding: 25px;
@@ -105,6 +119,62 @@ footer {
 
 <script>
 
+// ==================================
+// UPLOADED PDF FILES IN GITHUB ROOT
+// ==================================
+
+const pdfData = {
+
+    ECE: {
+        "1st Year": {
+            "Semester 1": {
+
+                "Engineering Mathematics - I": {
+                    "Notes": "01_Engineering_Mathematics_-_I.pdf",
+                    "Important Questions":
+                    "01_Engineering_Mathematics_-_I_Important_Questions.pdf",
+                    "Syllabus":
+                    "01_Engineering_Mathematics_-_I_Syllabus.pdf"
+                },
+
+                "Engineering Physics": {
+                    "Notes": "02_Engineering_Physics.pdf",
+                    "Important Questions":
+                    "02_Engineering_Physics_Important_Questions.pdf",
+                    "Syllabus":
+                    "02_Engineering_Physics_Syllabus.pdf"
+                },
+
+                "Engineering Graphics": {
+                    "Notes": "03_Engineering_Graphics.pdf",
+                    "Important Questions":
+                    "03_Engineering_Graphics_Important_Questions.pdf",
+                    "Syllabus":
+                    "03_Engineering_Graphics_Syllabus.pdf"
+                },
+
+                "Electronic Devices and Circuits": {
+                    "Notes":
+                    "04_Electronic_Devices_and_Circuits.pdf",
+                    "Important Questions":
+                    "04_Electronic_Devices_and_Circuits_Important_Questions.pdf",
+                    "Syllabus":
+                    "04_Electronic_Devices_and_Circuits_Syllabus.pdf"
+                },
+
+                "Network Theory and Machines": {
+                    "Notes":
+                    "05_Network_Theory_and_Machines.pdf",
+                    "Important Questions":
+                    "05_Network_Theory_and_Machines_Important_Questions.pdf",
+                    "Syllabus":
+                    "05_Network_Theory_and_Machines_Syllabus.pdf"
+                }
+            }
+        }
+    }
+};
+
 const studyData = {
     ECE: {
         "1st Year": ["Semester 1", "Semester 2"],
@@ -129,12 +199,33 @@ const materials = [
 
 const content = document.getElementById("content");
 
-function createButton(name, callback, parent) {
+// ==================================
+// CREATE BUTTON
+// ==================================
+
+function createButton(name, callback, parent, extraClass = "") {
+
     const button = document.createElement("button");
+
     button.textContent = name;
+    if (extraClass) button.className = extraClass;
+
     button.onclick = callback;
+
     parent.appendChild(button);
 }
+
+// ==================================
+// BACK BUTTON
+// ==================================
+
+function addBack(callback) {
+    createButton("← Back", callback, content, "back");
+}
+
+// ==================================
+// SELECT BRANCH
+// ==================================
 
 function showBranches() {
 
@@ -151,12 +242,19 @@ function showBranches() {
         card.className = "card";
         card.innerHTML = `<h3>${branch}</h3>`;
 
-        createButton("Open " + branch,
-            () => showYears(branch), card);
+        createButton(
+            "Open " + branch,
+            () => showYears(branch),
+            card
+        );
 
         list.appendChild(card);
     });
 }
+
+// ==================================
+// SELECT YEAR
+// ==================================
 
 function showYears(branch) {
 
@@ -173,14 +271,21 @@ function showYears(branch) {
         card.className = "card";
         card.innerHTML = `<h3>${year}</h3>`;
 
-        createButton("Open " + year,
-            () => showSemesters(branch, year), card);
+        createButton(
+            "Open " + year,
+            () => showSemesters(branch, year),
+            card
+        );
 
         list.appendChild(card);
     });
 
-    addBack(() => showBranches());
+    addBack(showBranches);
 }
+
+// ==================================
+// SELECT SEMESTER
+// ==================================
 
 function showSemesters(branch, year) {
 
@@ -197,8 +302,11 @@ function showSemesters(branch, year) {
         card.className = "card";
         card.innerHTML = `<h3>${semester}</h3>`;
 
-        createButton("Open " + semester,
-            () => showMaterials(branch, semester), card);
+        createButton(
+            "Open " + semester,
+            () => showSubjects(branch, year, semester),
+            card
+        );
 
         list.appendChild(card);
     });
@@ -206,10 +314,64 @@ function showSemesters(branch, year) {
     addBack(() => showYears(branch));
 }
 
-function showMaterials(branch, semester) {
+// ==================================
+// SELECT SUBJECT
+// ==================================
+
+function showSubjects(branch, year, semester) {
+
+    const subjects =
+        pdfData[branch]?.[year]?.[semester];
+
+    if (!subjects) {
+
+        content.innerHTML = `
+            <h2>${branch} - ${semester}</h2>
+            <div class="status">
+                <h3>Study Materials Not Uploaded Yet!</h3>
+                <p>Files will be added soon.</p>
+            </div>
+        `;
+
+        addBack(() => showSemesters(branch, year));
+        return;
+    }
 
     content.innerHTML = `
-        <h2>${branch} - ${semester}</h2>
+        <h2>${branch} - ${semester} - Select Subject</h2>
+        <div class="grid" id="list"></div>
+    `;
+
+    const list = document.getElementById("list");
+
+    Object.keys(subjects).forEach(subject => {
+
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `<h3>${subject}</h3>`;
+
+        createButton(
+            "Open Subject",
+            () => showMaterials(
+                branch, year, semester, subject
+            ),
+            card
+        );
+
+        list.appendChild(card);
+    });
+
+    addBack(() => showSemesters(branch, year));
+}
+
+// ==================================
+// SELECT MATERIAL
+// ==================================
+
+function showMaterials(branch, year, semester, subject) {
+
+    content.innerHTML = `
+        <h2>${subject}</h2>
         <div class="grid" id="list"></div>
     `;
 
@@ -221,46 +383,47 @@ function showMaterials(branch, semester) {
         card.className = "card";
         card.innerHTML = `<h3>${type}</h3>`;
 
-        createButton("Open " + type,
-            () => openMaterial(branch, semester, type), card);
+        createButton(
+            "Open " + type,
+            () => openMaterial(
+                branch, year, semester, subject, type
+            ),
+            card
+        );
 
         list.appendChild(card);
     });
 
-    addBack(() => {
-        const year = Object.keys(studyData[branch])
-            .find(y => studyData[branch][y].includes(semester));
-
-        showSemesters(branch, year);
-    });
+    addBack(() => showSubjects(branch, year, semester));
 }
 
-function openMaterial(branch, semester, type) {
+// ==================================
+// OPEN PDF FROM ROOT FOLDER
+// ==================================
 
-    const number = semester.split(" ")[1];
+function openMaterial(branch, year, semester, subject, type) {
 
-    const filename =
-        `${branch}_Semester_${number}_${type.replaceAll(" ", "_")}.pdf`;
+    const file =
+        pdfData[branch]?.[year]?.[semester]?.[subject]?.[type];
 
-    const path =
-        `PDFs/${branch}/${semester.replace(" ", "_")}/${filename}`;
+    if (!file) {
+        alert(type + " PDF is not uploaded yet!");
+        return;
+    }
 
-    fetch(path, { method: "HEAD" })
-        .then(response => {
-            if (response.ok) {
-                window.open(path, "_blank");
-            } else {
-                alert(type + " PDF is not uploaded yet!");
-            }
-        })
-        .catch(() => {
-            alert(type + " PDF is not available!");
-        });
+    // PDFs are uploaded directly in the main GitHub folder.
+    const pdfURL = new URL(
+        encodeURIComponent(file),
+        window.location.href
+    );
+
+    window.open(pdfURL.href, "_blank", "noopener");
+
 }
 
-function addBack(callback) {
-    createButton("← Back", callback, content);
-}
+// ==================================
+// START WEBSITE
+// ==================================
 
 showBranches();
 
