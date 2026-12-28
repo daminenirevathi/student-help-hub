@@ -3,429 +3,379 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>College Study Materials</title>
+
+<title>ECE Study Materials</title>
 
 <style>
 * {
     box-sizing: border-box;
-    margin: 0;
-    padding: 0;
 }
 
 body {
+    margin: 0;
     font-family: Arial, sans-serif;
     background: #f1f5f9;
-    color: #1e293b;
+    color: #222;
 }
 
 header {
-    background: #123c69;
+    background: #123d70;
     color: white;
     text-align: center;
-    padding: 28px 12px;
+    padding: 25px 10px;
 }
 
 header h1 {
-    margin-bottom: 10px;
+    margin: 0;
+}
+
+header p {
+    margin-bottom: 0;
 }
 
 .container {
     max-width: 1000px;
-    margin: 25px auto;
+    margin: auto;
     padding: 15px;
-    min-height: 350px;
 }
 
-h2 {
-    text-align: center;
-    color: #123c69;
-    margin-bottom: 25px;
-}
-
-.grid {
-    display: grid;
-    grid-template-columns:
-        repeat(auto-fit, minmax(210px, 1fr));
-    gap: 18px;
-}
-
-.card {
+select, input {
+    width: 100%;
+    padding: 13px;
+    margin: 8px 0;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 16px;
     background: white;
-    padding: 22px;
-    border-radius: 12px;
-    text-align: center;
-    box-shadow: 0 3px 12px #00000012;
 }
 
-.card h3 {
-    margin-bottom: 12px;
+.semester {
+    background: white;
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 7px #00000012;
+}
+
+.semester h2 {
+    color: #123d70;
+}
+
+.subject {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 15px;
+    margin: 12px 0;
+}
+
+.subject h3 {
+    margin-top: 0;
+    font-size: 17px;
+}
+
+.subject p {
+    color: #666;
+    font-size: 13px;
 }
 
 button {
-    width: 100%;
-    padding: 14px;
-    margin-top: 10px;
     background: #1769aa;
     color: white;
     border: none;
-    border-radius: 8px;
-    font-size: 15px;
+    padding: 11px;
+    margin: 5px 3px;
+    border-radius: 6px;
     cursor: pointer;
+    font-size: 14px;
 }
 
 button:hover {
-    background: #0d4777;
-}
-
-.back {
-    background: #64748b;
-    margin-top: 25px;
-}
-
-.back:hover {
-    background: #475569;
-}
-
-.status {
-    text-align: center;
-    padding: 20px;
-    background: white;
-    border-radius: 10px;
-    margin-top: 15px;
+    background: #0b477c;
 }
 
 footer {
     text-align: center;
-    padding: 25px;
-    color: #64748b;
+    padding: 20px;
+    color: #555;
 }
+
 </style>
 </head>
 
 <body>
 
 <header>
-    <h1>College Study Materials</h1>
-    <p>ECE | CSE | Syllabus | Notes | Important Questions</p>
+    <h1>ECE Study Materials</h1>
+    <p>GVP College | First Year</p>
+    <p>Semester 1 & Semester 2</p>
 </header>
 
 <div class="container">
-    <div id="content"></div>
+
+    <input
+        type="text"
+        id="search"
+        placeholder="Search Subject..."
+        oninput="displaySubjects()"
+    >
+
+    <select id="semesterSelect" onchange="displaySubjects()">
+        <option value="all">All Semesters</option>
+        <option value="1">Semester 1</option>
+        <option value="2">Semester 2</option>
+    </select>
+
+    <div id="subjectList"></div>
+
 </div>
 
 <footer>
-    <p>College Study Materials Portal</p>
+    ECE Study Materials
 </footer>
 
 <script>
 
-// ==================================
-// UPLOADED PDF FILES IN GITHUB ROOT
-// ==================================
+// ALL SUBJECTS AND PDF FILES
 
-const pdfData = {
+const subjects = [
 
-    ECE: {
-        "1st Year": {
-            "Semester 1": {
+/* ================= SEMESTER 1 ================= */
 
-                "Engineering Mathematics - I": {
-                    "Notes": "01_Engineering_Mathematics_-_I.pdf",
-                    "Important Questions":
-                    "01_Engineering_Mathematics_-_I_Important_Questions.pdf",
-                    "Syllabus":
-                    "01_Engineering_Mathematics_-_I_Syllabus.pdf"
-                },
+{
+semester: 1,
+name: "Engineering Mathematics-I",
+syllabus: "01_Engineering_Mathematics_-_I_Syllabus.pdf",
+notes: "01_Engineering_Mathematics_-_I.pdf",
+questions: "01_Engineering_Mathematics_-_I_Important_Questions.pdf"
+},
 
-                "Engineering Physics": {
-                    "Notes": "02_Engineering_Physics.pdf",
-                    "Important Questions":
-                    "02_Engineering_Physics_Important_Questions.pdf",
-                    "Syllabus":
-                    "02_Engineering_Physics_Syllabus.pdf"
-                },
+{
+semester: 1,
+name: "Engineering Physics",
+syllabus: "02_Engineering_Physics_Syllabus.pdf",
+notes: "02_Engineering_Physics.pdf",
+questions: "02_Engineering_Physics_Important_Questions.pdf"
+},
 
-                "Engineering Graphics": {
-                    "Notes": "03_Engineering_Graphics.pdf",
-                    "Important Questions":
-                    "03_Engineering_Graphics_Important_Questions.pdf",
-                    "Syllabus":
-                    "03_Engineering_Graphics_Syllabus.pdf"
-                },
+{
+semester: 1,
+name: "Engineering Graphics",
+syllabus: "03_Engineering_Graphics_Syllabus.pdf",
+notes: "03_Engineering_Graphics.pdf",
+questions: "03_Engineering_Graphics_Important_Questions.pdf"
+},
 
-                "Electronic Devices and Circuits": {
-                    "Notes":
-                    "04_Electronic_Devices_and_Circuits.pdf",
-                    "Important Questions":
-                    "04_Electronic_Devices_and_Circuits_Important_Questions.pdf",
-                    "Syllabus":
-                    "04_Electronic_Devices_and_Circuits_Syllabus.pdf"
-                },
+{
+semester: 1,
+name: "Electronic Devices and Circuits",
+syllabus: "04_Electronic_Devices_and_Circuits_Syllabus.pdf",
+notes: "04_Electronic_Devices_and_Circuits.pdf",
+questions: "04_Electronic_Devices_and_Circuits_Important_Questions.pdf"
+},
 
-                "Network Theory and Machines": {
-                    "Notes":
-                    "05_Network_Theory_and_Machines.pdf",
-                    "Important Questions":
-                    "05_Network_Theory_and_Machines_Important_Questions.pdf",
-                    "Syllabus":
-                    "05_Network_Theory_and_Machines_Syllabus.pdf"
-                }
-            }
-        }
-    }
-};
+{
+semester: 1,
+name: "Network Theory and Machines",
+syllabus: "05_Network_Theory_and_Machines_Syllabus.pdf",
+notes: "05_Network_Theory_and_Machines.pdf",
+questions: "05_Network_Theory_and_Machines_Important_Questions.pdf"
+},
 
-const studyData = {
-    ECE: {
-        "1st Year": ["Semester 1", "Semester 2"],
-        "2nd Year": ["Semester 3", "Semester 4"],
-        "3rd Year": ["Semester 5", "Semester 6"],
-        "4th Year": ["Semester 7", "Semester 8"]
-    },
+/* ================= SEMESTER 2 ================= */
 
-    CSE: {
-        "1st Year": ["Semester 1", "Semester 2"],
-        "2nd Year": ["Semester 3", "Semester 4"],
-        "3rd Year": ["Semester 5", "Semester 6"],
-        "4th Year": ["Semester 7", "Semester 8"]
-    }
-};
+{
+semester: 2,
+name: "Engineering Mathematics-II",
+syllabus: "Engineering_Mathematics_II_SYLLABUS.pdf",
+notes: "Engineering_Mathematics_II_SUBJECT_NOTES.pdf",
+questions: "Engineering_Mathematics_II_IMPORTANT_QUESTIONS.pdf"
+},
 
-const materials = [
-    "Syllabus",
-    "Notes",
-    "Important Questions"
+{
+semester: 2,
+name: "Green Chemistry",
+syllabus: "Green_Chemistry_SYLLABUS.pdf",
+notes: "Green_Chemistry_SUBJECT_NOTES.pdf",
+questions: "Green_Chemistry_IMPORTANT_QUESTIONS.pdf"
+},
+
+{
+semester: 2,
+name: "English",
+syllabus: "English_SYLLABUS.pdf",
+notes: "English_SUBJECT_NOTES.pdf",
+questions: "English_IMPORTANT_QUESTIONS.pdf"
+},
+
+{
+semester: 2,
+name: "Computer Programming with C and Numerical Methods",
+syllabus: "Computer_Programming_with_C_and_Numerical_Methods_SYLLABUS.pdf",
+notes: "Computer_Programming_with_C_and_Numerical_Methods_SUBJECT_NOTES.pdf",
+questions: "Computer_Programming_with_C_and_Numerical_Methods_IMPORTANT_QUESTIONS.pdf"
+},
+
+{
+semester: 2,
+name: "Digital Logic Design",
+syllabus: "Digital_Logic_Design_SYLLABUS.pdf",
+notes: "Digital_Logic_Design_SUBJECT_NOTES.pdf",
+questions: "Digital_Logic_Design_IMPORTANT_QUESTIONS.pdf"
+},
+
+{
+semester: 2,
+name: "English Language Lab",
+syllabus: "English_Language_Lab_SYLLABUS.pdf",
+notes: "English_Language_Lab_SUBJECT_NOTES.pdf",
+questions: "English_Language_Lab_IMPORTANT_QUESTIONS.pdf"
+},
+
+{
+semester: 2,
+name: "Computer Programming with C and Numerical Methods Lab",
+syllabus: "Computer_Programming_with_C_and_Numerical_Methods_Lab_SYLLABUS.pdf",
+notes: "Computer_Programming_with_C_and_Numerical_Methods_Lab_SUBJECT_NOTES.pdf",
+questions: "Computer_Programming_with_C_and_Numerical_Methods_Lab_IMPORTANT_QUESTIONS.pdf"
+},
+
+{
+semester: 2,
+name: "Digital Logic Design Lab",
+syllabus: "Digital_Logic_Design_Lab_SYLLABUS.pdf",
+notes: "Digital_Logic_Design_Lab_SUBJECT_NOTES.pdf",
+questions: "Digital_Logic_Design_Lab_IMPORTANT_QUESTIONS.pdf"
+}
+
 ];
 
-const content = document.getElementById("content");
 
-// ==================================
-// CREATE BUTTON
-// ==================================
+// OPEN PDF FILE
 
-function createButton(name, callback, parent, extraClass = "") {
+function openPDF(filename) {
 
-    const button = document.createElement("button");
-
-    button.textContent = name;
-    if (extraClass) button.className = extraClass;
-
-    button.onclick = callback;
-
-    parent.appendChild(button);
-}
-
-// ==================================
-// BACK BUTTON
-// ==================================
-
-function addBack(callback) {
-    createButton("← Back", callback, content, "back");
-}
-
-// ==================================
-// SELECT BRANCH
-// ==================================
-
-function showBranches() {
-
-    content.innerHTML = `
-        <h2>Select Your Branch</h2>
-        <div class="grid" id="list"></div>
-    `;
-
-    const list = document.getElementById("list");
-
-    ["ECE", "CSE"].forEach(branch => {
-
-        const card = document.createElement("div");
-        card.className = "card";
-        card.innerHTML = `<h3>${branch}</h3>`;
-
-        createButton(
-            "Open " + branch,
-            () => showYears(branch),
-            card
-        );
-
-        list.appendChild(card);
-    });
-}
-
-// ==================================
-// SELECT YEAR
-// ==================================
-
-function showYears(branch) {
-
-    content.innerHTML = `
-        <h2>${branch} - Select Year</h2>
-        <div class="grid" id="list"></div>
-    `;
-
-    const list = document.getElementById("list");
-
-    Object.keys(studyData[branch]).forEach(year => {
-
-        const card = document.createElement("div");
-        card.className = "card";
-        card.innerHTML = `<h3>${year}</h3>`;
-
-        createButton(
-            "Open " + year,
-            () => showSemesters(branch, year),
-            card
-        );
-
-        list.appendChild(card);
-    });
-
-    addBack(showBranches);
-}
-
-// ==================================
-// SELECT SEMESTER
-// ==================================
-
-function showSemesters(branch, year) {
-
-    content.innerHTML = `
-        <h2>${branch} - ${year}</h2>
-        <div class="grid" id="list"></div>
-    `;
-
-    const list = document.getElementById("list");
-
-    studyData[branch][year].forEach(semester => {
-
-        const card = document.createElement("div");
-        card.className = "card";
-        card.innerHTML = `<h3>${semester}</h3>`;
-
-        createButton(
-            "Open " + semester,
-            () => showSubjects(branch, year, semester),
-            card
-        );
-
-        list.appendChild(card);
-    });
-
-    addBack(() => showYears(branch));
-}
-
-// ==================================
-// SELECT SUBJECT
-// ==================================
-
-function showSubjects(branch, year, semester) {
-
-    const subjects =
-        pdfData[branch]?.[year]?.[semester];
-
-    if (!subjects) {
-
-        content.innerHTML = `
-            <h2>${branch} - ${semester}</h2>
-            <div class="status">
-                <h3>Study Materials Not Uploaded Yet!</h3>
-                <p>Files will be added soon.</p>
-            </div>
-        `;
-
-        addBack(() => showSemesters(branch, year));
+    if (!filename) {
+        alert("PDF not available!");
         return;
     }
 
-    content.innerHTML = `
-        <h2>${branch} - ${semester} - Select Subject</h2>
-        <div class="grid" id="list"></div>
-    `;
-
-    const list = document.getElementById("list");
-
-    Object.keys(subjects).forEach(subject => {
-
-        const card = document.createElement("div");
-        card.className = "card";
-        card.innerHTML = `<h3>${subject}</h3>`;
-
-        createButton(
-            "Open Subject",
-            () => showMaterials(
-                branch, year, semester, subject
-            ),
-            card
-        );
-
-        list.appendChild(card);
-    });
-
-    addBack(() => showSemesters(branch, year));
-}
-
-// ==================================
-// SELECT MATERIAL
-// ==================================
-
-function showMaterials(branch, year, semester, subject) {
-
-    content.innerHTML = `
-        <h2>${subject}</h2>
-        <div class="grid" id="list"></div>
-    `;
-
-    const list = document.getElementById("list");
-
-    materials.forEach(type => {
-
-        const card = document.createElement("div");
-        card.className = "card";
-        card.innerHTML = `<h3>${type}</h3>`;
-
-        createButton(
-            "Open " + type,
-            () => openMaterial(
-                branch, year, semester, subject, type
-            ),
-            card
-        );
-
-        list.appendChild(card);
-    });
-
-    addBack(() => showSubjects(branch, year, semester));
-}
-
-// ==================================
-// OPEN PDF FROM ROOT FOLDER
-// ==================================
-
-function openMaterial(branch, year, semester, subject, type) {
-
-    const file =
-        pdfData[branch]?.[year]?.[semester]?.[subject]?.[type];
-
-    if (!file) {
-        alert(type + " PDF is not uploaded yet!");
-        return;
-    }
-
-    // PDFs are uploaded directly in the main GitHub folder.
-    const pdfURL = new URL(
-        encodeURIComponent(file),
-        window.location.href
+    window.open(
+        encodeURI(filename),
+        "_blank"
     );
 
-    window.open(pdfURL.href, "_blank", "noopener");
+}
+
+
+// DISPLAY SUBJECTS
+
+function displaySubjects() {
+
+    const list = document.getElementById("subjectList");
+
+    const selectedSemester =
+        document.getElementById("semesterSelect").value;
+
+    const search =
+        document.getElementById("search").value.toLowerCase();
+
+    list.innerHTML = "";
+
+    [1, 2].forEach(function(semester) {
+
+        if (
+            selectedSemester !== "all" &&
+            selectedSemester !== String(semester)
+        ) {
+            return;
+        }
+
+        const filteredSubjects = subjects.filter(function(subject) {
+
+            return subject.semester === semester &&
+                   subject.name.toLowerCase().includes(search);
+
+        });
+
+        if (filteredSubjects.length === 0) {
+            return;
+        }
+
+        const section = document.createElement("div");
+
+        section.className = "semester";
+
+        const heading = document.createElement("h2");
+
+        heading.innerText = "Semester " + semester;
+
+        section.appendChild(heading);
+
+        filteredSubjects.forEach(function(subject) {
+
+            const card = document.createElement("div");
+
+            card.className = "subject";
+
+            const title = document.createElement("h3");
+
+            title.innerText = subject.name;
+
+            card.appendChild(title);
+
+            const syllabusButton =
+                document.createElement("button");
+
+            syllabusButton.innerText = "Syllabus PDF";
+
+            syllabusButton.onclick = function() {
+                openPDF(subject.syllabus);
+            };
+
+            card.appendChild(syllabusButton);
+
+
+            const notesButton =
+                document.createElement("button");
+
+            notesButton.innerText = "Subject Notes";
+
+            notesButton.onclick = function() {
+                openPDF(subject.notes);
+            };
+
+            card.appendChild(notesButton);
+
+
+            const questionsButton =
+                document.createElement("button");
+
+            questionsButton.innerText = "Important Questions";
+
+            questionsButton.onclick = function() {
+                openPDF(subject.questions);
+            };
+
+            card.appendChild(questionsButton);
+
+            section.appendChild(card);
+
+        });
+
+        list.appendChild(section);
+
+    });
+
+    if (list.innerHTML === "") {
+        list.innerHTML = "<p>No subjects found.</p>";
+    }
 
 }
 
-// ==================================
-// START WEBSITE
-// ==================================
 
-showBranches();
+// INITIAL DISPLAY
+
+displaySubjects();
 
 </script>
 
